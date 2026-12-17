@@ -1,19 +1,32 @@
 import type { MachineDefinition } from "./types";
 
-const machine = (id: string, name: string, description: string, sector: MachineDefinition["sector"], unlockLevel: number, buildCost: number, powerDemandMw: number): MachineDefinition => ({
-  id, name, description, sector, unlockLevel, buildCost, maintenancePerMinute: Math.max(1, Math.round(buildCost / 500)), powerDemandMw, ports: [], recipeIds: []
+const machine = (
+  id: string,
+  name: string,
+  description: string,
+  sector: MachineDefinition["sector"],
+  unlockLevel: number,
+  buildCost: number,
+  powerDemandMw: number,
+  ports: MachineDefinition["ports"] = []
+): MachineDefinition => ({
+  id, name, description, sector, unlockLevel, buildCost, maintenancePerMinute: Math.max(1, Math.round(buildCost / 500)), powerDemandMw, ports, recipeIds: []
 });
 
+const SOLID_FEED = ["iron_ore", "copper_ore", "coal", "bauxite", "quartz", "gold_ore", "lithium_ore", "limestone", "rare_earth_ore", "iron_ingot", "copper_ingot", "steel", "aluminium", "silicon", "polymer_resin", "electric_motor", "circuit_board"];
+const LIQUID_FEED = ["crude_oil", "water", "chemical_feedstock", "refined_fuel"];
+const GAS_FEED = ["natural_gas", "oxygen", "nitrogen"];
+
 export const extendedMachines: MachineDefinition[] = [
-  machine("bauxite_mine", "Bauxite Mine", "Extracts aluminium-bearing ore.", "extraction", 7, 2100, 3),
-  machine("quartz_extractor", "Quartz Extractor", "Extracts silica-rich mineral.", "extraction", 9, 2400, 3),
-  machine("oil_pump", "Oil Pump", "Extracts crude oil from an oil field.", "extraction", 10, 3000, 4),
-  machine("gas_well", "Gas Well", "Extracts natural gas from a reservoir.", "extraction", 12, 3400, 4),
-  machine("gold_mine", "Gold Mine", "Extracts gold-bearing ore.", "extraction", 12, 3800, 4),
-  machine("limestone_quarry", "Limestone Quarry", "Supplies limestone for industrial processes.", "extraction", 8, 1900, 3),
-  machine("lithium_mine", "Lithium Mine", "Extracts lithium-bearing ore.", "extraction", 15, 5200, 5),
-  machine("rare_earth_mine", "Rare Earth Mine", "Extracts rare-earth-bearing ore.", "extraction", 20, 7600, 6),
-  machine("ore_washer", "Ore Washer", "Removes impurities from mineral feed.", "processing", 3, 1200, 2),
+  machine("bauxite_mine", "Bauxite Mine", "Extracts aluminium-bearing ore.", "extraction", 7, 2100, 3, [{ id: "ore", direction: "output", accepts: ["bauxite"], form: "solid", ratePerSecond: 2 }]),
+  machine("quartz_extractor", "Quartz Extractor", "Extracts silica-rich mineral.", "extraction", 9, 2400, 3, [{ id: "mineral", direction: "output", accepts: ["quartz"], form: "solid", ratePerSecond: 2 }]),
+  machine("oil_pump", "Oil Pump", "Extracts crude oil from an oil field.", "extraction", 10, 3000, 4, [{ id: "oil", direction: "output", accepts: ["crude_oil"], form: "liquid", ratePerSecond: 2 }]),
+  machine("gas_well", "Gas Well", "Extracts natural gas from a reservoir.", "extraction", 12, 3400, 4, [{ id: "gas", direction: "output", accepts: ["natural_gas"], form: "gas", ratePerSecond: 2 }]),
+  machine("gold_mine", "Gold Mine", "Extracts gold-bearing ore.", "extraction", 12, 3800, 4, [{ id: "ore", direction: "output", accepts: ["gold_ore"], form: "solid", ratePerSecond: 1 }]),
+  machine("limestone_quarry", "Limestone Quarry", "Supplies limestone for industrial processes.", "extraction", 8, 1900, 3, [{ id: "mineral", direction: "output", accepts: ["limestone"], form: "solid", ratePerSecond: 2 }]),
+  machine("lithium_mine", "Lithium Mine", "Extracts lithium-bearing ore.", "extraction", 15, 5200, 5, [{ id: "ore", direction: "output", accepts: ["lithium_ore"], form: "solid", ratePerSecond: 1 }]),
+  machine("rare_earth_mine", "Rare Earth Mine", "Extracts rare-earth-bearing ore.", "extraction", 20, 7600, 6, [{ id: "ore", direction: "output", accepts: ["rare_earth_ore"], form: "solid", ratePerSecond: 1 }]),
+  machine("ore_washer", "Ore Washer", "Removes impurities from mineral feed.", "processing", 3, 1200, 2, [{ id: "in", direction: "input", accepts: ["iron_ore", "copper_ore", "bauxite", "quartz"], form: "solid", ratePerSecond: 4 }, { id: "out", direction: "output", accepts: ["iron_ore", "copper_ore", "bauxite", "quartz"], form: "solid", ratePerSecond: 4 }]),
   machine("rolling_mill", "Rolling Mill", "Rolls metal into industrial sheets.", "metallurgy", 7, 2800, 5),
   machine("rod_mill", "Rod Mill", "Produces metal rods and stock.", "metallurgy", 7, 2600, 4),
   machine("foundry", "Foundry", "Casts prepared metal into components.", "metallurgy", 9, 3600, 6),
@@ -33,16 +46,16 @@ export const extendedMachines: MachineDefinition[] = [
   machine("vehicle_assembly", "Vehicle Assembly", "Assembles industrial vehicles.", "manufacturing", 23, 14500, 10),
   machine("robotics_assembly", "Robotics Assembly", "Builds programmable industrial robots.", "manufacturing", 24, 16800, 12),
   machine("aerospace_assembly", "Aerospace Assembly", "Builds precision aerospace components.", "manufacturing", 28, 24000, 16),
-  machine("silo", "Bulk Silo", "Stores high-volume solid resources.", "logistics", 2, 500, 0),
-  machine("warehouse", "Warehouse", "Stores packaged and general goods.", "logistics", 2, 800, 0),
-  machine("liquid_tank", "Liquid Tank", "Stores liquid resources.", "logistics", 3, 700, 0),
-  machine("gas_tank", "Gas Tank", "Stores gaseous resources.", "logistics", 5, 900, 0),
-  machine("conveyor", "Conveyor", "Moves solid resources between machines.", "logistics", 2, 150, 0),
-  machine("pipeline", "Pipeline", "Moves liquids and gases through the factory.", "logistics", 3, 180, 0),
-  machine("sorter", "Resource Sorter", "Routes resources by configured rules.", "logistics", 5, 450, 0),
-  machine("distributor", "Distributor", "Splits resource flow across outputs.", "logistics", 6, 500, 0),
-  machine("merger", "Merger", "Combines compatible resource flows.", "logistics", 6, 500, 0),
-  machine("buffer", "Flow Buffer", "Smooths temporary production and transport differences.", "logistics", 4, 350, 0),
+  machine("silo", "Bulk Silo", "Stores high-volume solid resources.", "logistics", 2, 500, 0, [{ id: "in", direction: "input", accepts: SOLID_FEED, form: "solid", ratePerSecond: 6 }, { id: "out", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 6 }]),
+  machine("warehouse", "Warehouse", "Stores packaged and general goods.", "logistics", 2, 800, 0, [{ id: "in", direction: "input", accepts: [...SOLID_FEED, ...LIQUID_FEED], form: "any", ratePerSecond: 6 }, { id: "out", direction: "output", accepts: [...SOLID_FEED, ...LIQUID_FEED], form: "any", ratePerSecond: 6 }]),
+  machine("liquid_tank", "Liquid Tank", "Stores liquid resources.", "logistics", 3, 700, 0, [{ id: "in", direction: "input", accepts: LIQUID_FEED, form: "liquid", ratePerSecond: 6 }, { id: "out", direction: "output", accepts: LIQUID_FEED, form: "liquid", ratePerSecond: 6 }]),
+  machine("gas_tank", "Gas Tank", "Stores gaseous resources.", "logistics", 5, 900, 0, [{ id: "in", direction: "input", accepts: GAS_FEED, form: "gas", ratePerSecond: 6 }, { id: "out", direction: "output", accepts: GAS_FEED, form: "gas", ratePerSecond: 6 }]),
+  machine("conveyor", "Conveyor", "Moves solid resources between machines.", "logistics", 2, 150, 0, [{ id: "in", direction: "input", accepts: SOLID_FEED, form: "solid", ratePerSecond: 5 }, { id: "out", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 5 }]),
+  machine("pipeline", "Pipeline", "Moves liquids and gases through the factory.", "logistics", 3, 180, 0, [{ id: "in", direction: "input", accepts: [...LIQUID_FEED, ...GAS_FEED], form: "any", ratePerSecond: 5 }, { id: "out", direction: "output", accepts: [...LIQUID_FEED, ...GAS_FEED], form: "any", ratePerSecond: 5 }]),
+  machine("sorter", "Resource Sorter", "Routes resources by configured rules.", "logistics", 5, 450, 0, [{ id: "in", direction: "input", accepts: SOLID_FEED, form: "solid", ratePerSecond: 6 }, { id: "out-a", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 3 }, { id: "out-b", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 3 }]),
+  machine("distributor", "Distributor", "Splits resource flow across outputs.", "logistics", 6, 500, 0, [{ id: "in", direction: "input", accepts: SOLID_FEED, form: "solid", ratePerSecond: 6 }, { id: "out-a", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 3 }, { id: "out-b", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 3 }]),
+  machine("merger", "Merger", "Combines compatible resource flows.", "logistics", 6, 500, 0, [{ id: "in-a", direction: "input", accepts: SOLID_FEED, form: "solid", ratePerSecond: 3 }, { id: "in-b", direction: "input", accepts: SOLID_FEED, form: "solid", ratePerSecond: 3 }, { id: "out", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 6 }]),
+  machine("buffer", "Flow Buffer", "Smooths temporary production and transport differences.", "logistics", 4, 350, 0, [{ id: "in", direction: "input", accepts: SOLID_FEED, form: "solid", ratePerSecond: 5 }, { id: "out", direction: "output", accepts: SOLID_FEED, form: "solid", ratePerSecond: 5 }]),
   machine("loading_terminal", "Loading Terminal", "Prepares goods for market dispatch.", "logistics", 7, 1200, 1),
   machine("freight_hub", "Freight Hub", "Coordinates high-volume industrial logistics.", "logistics", 12, 4200, 3),
   machine("solar_panel", "Solar Array", "Generates electricity from daylight.", "power", 1, 900, 0),

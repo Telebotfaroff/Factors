@@ -98,6 +98,14 @@ export function removeNode(graph: FactoryGraph, nodeId: string): GraphResult<Fac
   });
 }
 
+export function removeEdge(graph: FactoryGraph, edgeId: string): GraphResult<FactoryGraph> {
+  if (!graph.edges.some((edge) => edge.id === edgeId)) return failure("unknown-port", `Connection "${edgeId}" was not found.`);
+  return success({
+    ...graph,
+    edges: graph.edges.filter((edge) => edge.id !== edgeId)
+  });
+}
+
 export function moveNode(graph: FactoryGraph, nodeId: string, position: { x: number; y: number }): GraphResult<FactoryGraph> {
   if (!graph.nodes.some((node) => node.id === nodeId)) return failure("unknown-node", `Node "${nodeId}" was not found.`);
   if (!Number.isFinite(position.x) || !Number.isFinite(position.y)) return failure("invalid-position", "Node position must use finite coordinates.");

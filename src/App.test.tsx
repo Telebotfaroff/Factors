@@ -47,8 +47,9 @@ describe("NODEWORKS graph workspace", () => {
   it("installs power generators inside the Power House, not on the factory canvas", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Power House/ }));
-    expect(screen.getByRole("heading", { name: "Power House" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Install Solar Array/ }));
+    expect(screen.getByLabelText("Power House node canvas")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open power equipment picker" }));
+    fireEvent.click(screen.getByRole("button", { name: "Install Solar Array" }));
     expect(screen.getAllByText("Solar Array").length).toBeGreaterThan(0);
     expect(screen.getByText("node-1 · Enabled")).toBeInTheDocument();
     expect(screen.getByText("External grid")).toBeInTheDocument();
@@ -63,7 +64,8 @@ describe("NODEWORKS graph workspace", () => {
   it("connects power equipment through the Power Bus to the Factory Grid", () => {
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: /Power House/ }));
-    fireEvent.click(screen.getByRole("button", { name: /Install Solar Array/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Open power equipment picker" }));
+    fireEvent.click(screen.getByRole("button", { name: "Install Solar Array" }));
     fireEvent.click(screen.getByRole("button", { name: "Connect output from Solar Array" }));
     fireEvent.click(screen.getByRole("button", { name: "Connect input on Power Bus" }));
     fireEvent.click(screen.getByRole("button", { name: "Connect output from Power Bus" }));
@@ -72,11 +74,37 @@ describe("NODEWORKS graph workspace", () => {
     expect(screen.getAllByText("2 connections")).toHaveLength(2);
   });
 
-  it("switches to Factory Management and reads shared graph totals", () => {
+  it("auto-wires Power House nodes and displays installed capacity totals", () => {
     render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Power House/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Open power equipment picker" }));
+    fireEvent.click(screen.getByRole("button", { name: "Install Solar Array" }));
+    fireEvent.click(screen.getByRole("button", { name: /Auto-wire grid/ }));
+    expect(screen.getByText("2.0 MW · 1/1")).toBeInTheDocument();
+    expect(screen.getByText("2.0 MW gen · LINKED")).toBeInTheDocument();
+  });
+
+  it("allows disconnecting an edge directly from the Factory canvas", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Open machine library/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Build Iron Ore Extractor" }));
+    fireEvent.click(screen.getByRole("button", { name: "Build Smelter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Output iron_ore from node-1" }));
+    fireEvent.click(screen.getByRole("button", { name: "Input iron_ore, copper_ore from node-2" }));
+    expect(useGraphStore.getState().graph.edges).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Disconnect iron_ore from node-1 to node-2" }));
+    expect(useGraphStore.getState().graph.edges).toHaveLength(0);
+  });
+
+  it("switches to Factory Management and reads shared graph and production totals", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /Open machine library/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Build Iron Ore Extractor" }));
     fireEvent.click(screen.getByRole("button", { name: /Management/ }));
     expect(screen.getByRole("heading", { name: "Factory Management" })).toBeInTheDocument();
-    expect(screen.getAllByText("0", { selector: "strong" }).length).toBeGreaterThan(0);
+    expect(screen.getByText("Production & inventory totals")).toBeInTheDocument();
+    expect(screen.getByText("Missions & progression")).toBeInTheDocument();
+    expect(screen.getByText("₡1,200")).toBeInTheDocument();
   });
   it("provides canvas zoom controls and resets the view", () => {
     render(<App />);
@@ -115,7 +143,7 @@ describe("NODEWORKS graph workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Deliver Iron Ore to selected machine" }));
     expect(screen.getByText(/Delivered 3.00 Iron Ore to Smelter/)).toBeInTheDocument();
     expect(screen.getByText(/Your central warehouse is empty/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Factory/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Factory$/ }));
     fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
     expect(screen.getByText("iron ore")).toBeInTheDocument();
     expect(screen.getAllByText("3.00").length).toBeGreaterThan(0);

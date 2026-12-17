@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { machines } from "../content";
-import { connectPorts, createEmptyGraph, moveNode, placeMachine, removeNode, setNodeEnabled } from "./engine";
+import { connectPorts, createEmptyGraph, moveNode, placeMachine, removeEdge, removeNode, setNodeEnabled } from "./engine";
 import type { FactoryGraph, GraphError, PortEndpoint } from "./types";
 
 interface GraphStore {
@@ -8,6 +8,7 @@ interface GraphStore {
   lastError: GraphError | null;
   addMachine: (machineId: string, position: { x: number; y: number }) => void;
   connect: (source: PortEndpoint, target: PortEndpoint, resourceId?: string) => void;
+  disconnectEdge: (edgeId: string) => void;
   deleteNode: (nodeId: string) => void;
   move: (nodeId: string, position: { x: number; y: number }) => void;
   toggleEnabled: (nodeId: string) => void;
@@ -27,6 +28,11 @@ export const useGraphStore = create<GraphStore>((set, get) => ({
     const result = connectPorts(get().graph, source, target, machines, resourceId);
     if (!result.ok) return set({ lastError: result.error });
     set({ graph: result.value.graph, lastError: null });
+  },
+  disconnectEdge: (edgeId) => {
+    const result = removeEdge(get().graph, edgeId);
+    if (!result.ok) return set({ lastError: result.error });
+    set({ graph: result.value, lastError: null });
   },
   deleteNode: (nodeId) => {
     const result = removeNode(get().graph, nodeId);
