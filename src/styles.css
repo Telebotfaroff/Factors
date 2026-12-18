@@ -2110,3 +2110,161 @@ select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .market-auto-row { grid-template-columns: 1fr 1fr; }
   .market-auto-resource { grid-column: 1 / -1; }
 }
+
+
+/* Portrait phone workspace: keep controls in clear, predictable zones. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .canvas-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 9px;
+  }
+
+  .canvas-topbar .hud-top-left {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    width: 100%;
+  }
+
+  .canvas-topbar .hud-metrics-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 7px;
+  }
+
+  .canvas-topbar .hud-stat-row { gap: 5px; }
+  .canvas-topbar .hud-stat-icon { width: 21px; height: 21px; }
+  .canvas-topbar .hud-stat-value { font-size: 11px; }
+  .canvas-topbar .hud-timer-card { padding: 4px 6px; gap: 6px; }
+  .canvas-topbar .hud-timer-toggle { width: 28px; height: 28px; }
+  .canvas-topbar .hud-timer-row strong { font-size: 11px; }
+  .canvas-topbar .hud-timer-row span { font-size: 8px; }
+
+  .canvas-topbar .hud-top-right {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 3px;
+  }
+
+  .canvas-topbar .hud-rail-btn {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+
+  .canvas-topbar .hud-top-center {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    max-width: 100%;
+    padding: 4px;
+    gap: 4px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .canvas-topbar .hud-top-center::-webkit-scrollbar { display: none; }
+  .canvas-topbar .hud-nav-label { display: inline; }
+  .canvas-topbar .hud-nav-btn {
+    flex: 0 0 auto;
+    min-height: 38px;
+    padding: 0 9px;
+    gap: 5px;
+    font-size: 10px;
+  }
+  .canvas-topbar .hud-nav-icon { font-size: 13px; }
+
+  .canvas-mode .blueprint-workspace { min-height: 0; }
+  .hud-bottom-left {
+    left: 8px;
+    right: 8px;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    justify-content: center;
+    gap: 8px;
+    padding: 6px;
+  }
+  .hud-bottom-left .hud-tool-btn {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    font-size: 17px;
+  }
+  .hud-bottom-left .hud-zoom-readout { display: inline; min-width: 42px; }
+
+  .hud-bottom-center {
+    left: 50%;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    width: min(220px, calc(100vw - 32px));
+  }
+  .hud-bottom-center .hud-add-node-btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+
+  .hud-bottom-right {
+    display: none;
+  }
+
+  .floating-totals-strip {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+    justify-content: flex-start;
+  }
+  .floating-banners { top: 8px; }
+
+  .add-node-modal {
+    left: 8px;
+    right: 8px;
+    bottom: calc(122px + env(safe-area-inset-bottom));
+    width: auto;
+    height: min(62dvh, 560px);
+    max-height: calc(100dvh - 210px);
+    border-radius: 12px;
+  }
+  .add-node-body { min-height: 0; overflow-y: auto; }
+  .add-node-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .add-node-tabs {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    padding: 7px;
+    scrollbar-width: none;
+  }
+  .add-node-tabs button { flex: 0 0 72px; min-height: 48px; }
+
+  .machine-inspector {
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: none;
+    overflow-y: auto;
+    border-radius: 12px;
+  }
+
+  .canvas-empty {
+    width: min(330px, calc(100vw - 40px));
+    padding: 18px;
+  }
+  .canvas-empty h1 { font-size: 17px; }
+  .canvas-empty p { font-size: 12px; line-height: 1.5; }
+}
