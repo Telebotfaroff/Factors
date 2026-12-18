@@ -579,6 +579,8 @@ export default function FactoryWorkspace({
                     <button onClick={() => onToggleEnabled(node.id)}>{node.enabled ? "Pause" : "Resume"}</button>
                     <button
                       className="danger-action"
+                      aria-label={`Delete ${machine.name}`}
+                      title={`Delete ${machine.name}`}
                       onClick={() => {
                         onDeleteNode(node.id);
                         if (selectedNodeId === node.id) onSelectNode(null);
@@ -874,7 +876,7 @@ export default function FactoryWorkspace({
                 onSelectNode(null);
               }}
             >
-              Remove machine
+              Delete machine
             </button>
           </div>
         </aside>
