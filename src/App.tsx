@@ -388,11 +388,11 @@ function App() {
   return (
     <main className={`app-shell blueprint-shell ${isCanvasScreen ? "canvas-mode" : "panel-mode"}`}>
       {isCanvasScreen ? (
-        <>
+        <header className="canvas-topbar" aria-label="Factory controls">
           {hudLeft}
           {hudCenter}
           {hudRight}
-        </>
+        </header>
       ) : (
         <header className="panel-topbar">
           {hudLeft}
