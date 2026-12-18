@@ -21,6 +21,7 @@ describe("NODEWORKS graph workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Build Iron Ore Extractor" }));
     expect(screen.getByText("node-1 · extraction")).toBeInTheDocument();
     expect(useGraphStore.getState().graph.nodes).toHaveLength(1);
+    expect(screen.getByText("₡8,800.00")).toBeInTheDocument();
   });
 
   it("connects an extractor output to a compatible smelter input", () => {
@@ -54,7 +55,7 @@ describe("NODEWORKS graph workspace", () => {
     expect(screen.getByText("node-1 · Enabled")).toBeInTheDocument();
     expect(screen.getByText("External grid")).toBeInTheDocument();
     expect(screen.getByText("Electricity account")).toBeInTheDocument();
-    expect(screen.getAllByText("10,000.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("9,100.00").length).toBeGreaterThan(0);
     expect(screen.getByText(/No electricity transactions yet/)).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: /Factory/ })[0]!);
     expect(screen.queryByText("Solar Array")).not.toBeInTheDocument();
@@ -137,7 +138,7 @@ describe("NODEWORKS graph workspace", () => {
     expect(screen.getByRole("heading", { name: "Industrial Market" })).toBeInTheDocument();
     fireEvent.change(screen.getByRole("spinbutton", { name: "Market quantity" }), { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "Buy into warehouse" }));
-    expect(screen.getByText("₡9,974.32")).toBeInTheDocument();
+    expect(screen.getByText("₡8,174.32")).toBeInTheDocument();
     expect(screen.getAllByText("3.00").length).toBeGreaterThan(0);
     fireEvent.change(screen.getByRole("combobox", { name: "Destination machine" }), { target: { value: "node-1" } });
     fireEvent.click(screen.getByRole("button", { name: "Deliver Iron Ore to selected machine" }));
