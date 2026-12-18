@@ -144,13 +144,38 @@ function App() {
     return active;
   }, [experience]);
 
+  const purchaseAndPlaceMachine = (machineId: string, position: { x: number; y: number }) => {
+    const machine = machineById.get(machineId);
+    if (!machine) return;
+
+    const account = economyRef.current;
+    const costMilliCredits = Math.round(machine.buildCost * 1000);
+    if (account.balanceMilliCredits < costMilliCredits) {
+      window.alert(`Insufficient credits. ${machine.name} costs ₡${machine.buildCost.toLocaleString("en-US")}.`);
+      return;
+    }
+
+    const previousNodeCount = useGraphStore.getState().graph.nodes.length;
+    addMachine(machineId, position);
+    const nextNodeCount = useGraphStore.getState().graph.nodes.length;
+    if (nextNodeCount <= previousNodeCount) return;
+
+    const nextAccount: EconomyState = {
+      ...account,
+      balanceMilliCredits: account.balanceMilliCredits - costMilliCredits,
+      lifetimeExpenseMilliCredits: account.lifetimeExpenseMilliCredits + costMilliCredits
+    };
+    economyRef.current = nextAccount;
+    setEconomyState(nextAccount);
+  };
+
   const buildPowerEquipment = (machineId: string) => {
     const index = powerNodes.length;
     const isBattery = machineId === "battery_bank";
     const position = isBattery
       ? { x: 360, y: 360 + (index % 3) * 190 }
       : { x: 40 + (index % 2) * 240, y: 230 + Math.floor(index / 2) * 210 };
-    addMachine(machineId, position);
+    purchaseAndPlaceMachine(machineId, position);
   };
 
   const marketResource = resources.find((resource) => resource.id === marketResourceId) ?? resources[0]!;
@@ -388,7 +413,7 @@ function App() {
           onSetLibraryOpen={setLibraryOpen}
           onToggleSimulation={() => setSimulationRunning((running) => !running)}
           onSelectNode={setSelectedNodeId}
-          onAddMachine={addMachine}
+          onAddMachine={purchaseAndPlaceMachine}
           onConnect={connect}
           onDisconnectEdge={disconnectEdge}
           onDeleteNode={deleteNode}
