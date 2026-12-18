@@ -2268,3 +2268,36 @@ select:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   .canvas-empty h1 { font-size: 17px; }
   .canvas-empty p { font-size: 12px; line-height: 1.5; }
 }
+
+
+/* Clear build feedback and discoverable machine removal controls. */
+.build-notice {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(620px, calc(100% - 24px));
+  margin: 8px auto;
+  padding: 10px 12px;
+  border: 1px solid #365344;
+  border-radius: 7px;
+  background: #102019;
+  color: #bbf7d0;
+  box-shadow: 0 8px 24px rgba(0,0,0,.25);
+}
+.build-notice.error { border-color: #754044; background: #281719; color: #fecaca; }
+.build-notice > span { display: grid; place-items: center; width: 22px; height: 22px; flex: 0 0 22px; border-radius: 50%; background: rgba(74,222,128,.14); font-weight: 800; }
+.build-notice.error > span { background: rgba(248,113,113,.14); }
+.build-notice p { flex: 1; margin: 0; font-size: 11px; line-height: 1.45; }
+.build-notice button { width: 28px; height: 28px; border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: 20px; cursor: pointer; }
+.graph-node-footer { flex-wrap: wrap; }
+.graph-node-footer > div { flex-wrap: wrap; }
+.graph-node-footer .danger-action { min-width: 48px; min-height: 30px; border-color: #a34b52; background: #321b20; color: #fecaca; font-weight: 700; }
+.inspector-actions .danger-action { min-height: 42px; font-weight: 800; }
+@media (max-width: 700px) {
+  .build-notice { margin: 6px auto; padding: 9px 10px; }
+  .graph-node-footer { align-items: flex-start; }
+  .graph-node-footer > div { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .graph-node-footer button { min-height: 34px; }
+}
