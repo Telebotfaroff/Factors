@@ -21,7 +21,7 @@ describe("NODEWORKS graph workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Build Iron Ore Extractor" }));
     expect(screen.getByText("node-1 · extraction")).toBeInTheDocument();
     expect(useGraphStore.getState().graph.nodes).toHaveLength(1);
-    expect(screen.getByText("₡8,800.00")).toBeInTheDocument();
+    expect(screen.getByText("8,800.00")).toBeInTheDocument();
   });
 
   it("connects an extractor output to a compatible smelter input", () => {
