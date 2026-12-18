@@ -22,6 +22,7 @@ describe("NODEWORKS graph workspace", () => {
     expect(screen.getByText("node-1 · extraction")).toBeInTheDocument();
     expect(useGraphStore.getState().graph.nodes).toHaveLength(1);
     expect(screen.getByText("8,800.00")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Iron Ore Extractor installed successfully.");
   });
 
   it("connects an extractor output to a compatible smelter input", () => {
@@ -123,9 +124,13 @@ describe("NODEWORKS graph workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Inspect" }));
     expect(screen.getByRole("complementary", { name: "Machine inspector" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Iron Ore Extractor" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Delete machine" })).toBeInTheDocument();
     expect(screen.getByText("Resource ports")).toBeInTheDocument();
     expect(screen.getByText("Production recipes")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Close machine inspector" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete machine" }));
+    expect(useGraphStore.getState().graph.nodes).toHaveLength(0);
+    expect(screen.queryByRole("complementary", { name: "Machine inspector" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Open machine library/ }));
     expect(screen.queryByRole("complementary", { name: "Machine inspector" })).not.toBeInTheDocument();
   });
 
