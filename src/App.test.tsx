@@ -70,8 +70,8 @@ describe("NODEWORKS graph workspace", () => {
     fireEvent.click(screen.getByRole("button", { name: "Connect input on Power Bus" }));
     fireEvent.click(screen.getByRole("button", { name: "Connect output from Power Bus" }));
     fireEvent.click(screen.getByRole("button", { name: "Connect input on Factory Grid" }));
-    expect(screen.getByText("1 / 1 CONNECTED")).toBeInTheDocument();
-    expect(screen.getAllByText("2 connections")).toHaveLength(2);
+    expect(screen.getByText("2.0 MW gen · LINKED")).toBeInTheDocument();
+    expect(screen.getByText("2 cables · Bus linked")).toBeInTheDocument();
   });
 
   it("auto-wires Power House nodes and displays installed capacity totals", () => {
