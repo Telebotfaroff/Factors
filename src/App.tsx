@@ -41,6 +41,7 @@ function App() {
   const [marketSource, setMarketSource] = useState("warehouse");
   const [marketTargetNode, setMarketTargetNode] = useState("");
   const [marketNotice, setMarketNotice] = useState<{ kind: "success" | "error"; message: string } | null>(null);
+  const [buildNotice, setBuildNotice] = useState<{ kind: "success" | "error"; message: string } | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
@@ -151,7 +152,7 @@ function App() {
     const account = economyRef.current;
     const costMilliCredits = Math.round(machine.buildCost * 1000);
     if (account.balanceMilliCredits < costMilliCredits) {
-      window.alert(`Insufficient credits. ${machine.name} costs ₡${machine.buildCost.toLocaleString("en-US")}.`);
+      setBuildNotice({ kind: "error", message: `Not installed: ${machine.name} needs ₡${machine.buildCost.toLocaleString("en-US")} and your balance is too low.` });
       return;
     }
 
@@ -167,6 +168,7 @@ function App() {
     };
     economyRef.current = nextAccount;
     setEconomyState(nextAccount);
+    setBuildNotice({ kind: "success", message: `${machine.name} installed successfully. ₡${machine.buildCost.toLocaleString("en-US")} deducted.` });
   };
 
   const buildPowerEquipment = (machineId: string) => {
@@ -399,6 +401,14 @@ function App() {
           {hudCenter}
           {hudRight}
         </header>
+      )}
+
+      {buildNotice && (
+        <div className={`build-notice ${buildNotice.kind}`} role={buildNotice.kind === "success" ? "status" : "alert"}>
+          <span aria-hidden="true">{buildNotice.kind === "success" ? "✓" : "!"}</span>
+          <p>{buildNotice.message}</p>
+          <button type="button" onClick={() => setBuildNotice(null)} aria-label="Dismiss installation notice">×</button>
+        </div>
       )}
 
       {screen === "factory" ? (
